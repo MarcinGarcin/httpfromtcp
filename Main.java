@@ -1,6 +1,8 @@
-import java.io.FileInputStream;
+import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
@@ -8,19 +10,30 @@ public class Main {
     private static final String EOF = new String("EOF");
 
     public static void main(String[] args) {
-        try (FileInputStream input = new FileInputStream("messages.txt")) {
-            BlockingQueue<String> idk = getLinesQueue(input);
-            while(true) {
-                String x = idk.take();
-                if(x == EOF) {
-                    break;
+        try (ServerSocket server = new ServerSocket(42069)) {
+            while(true){
+                try(Socket socket = server.accept()){
+                    System.out.println("New connection");
+                    InputStream input = new BufferedInputStream(socket.getInputStream());
+                    BlockingQueue<String> idk = getLinesQueue(input);
+                    while (true) {
+                        String x = idk.take();
+                        if (x == EOF) break;
+                        System.out.println(x);
+                    }
+                    System.out.println("Connection closed");
+                }catch(Exception e){
+                    System.err.println(e.getMessage());
                 }
-                System.out.println(x);
             }
+
+            
+
         } catch (Exception e) {
             System.err.println(e.getMessage());
         }
     }
+
 
     public static BlockingQueue<String> getLinesQueue(InputStream in) {
         BlockingQueue<String> data = new LinkedBlockingQueue<>();
