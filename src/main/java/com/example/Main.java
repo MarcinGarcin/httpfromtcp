@@ -19,7 +19,7 @@ public class Main {
                     System.out.println("New connection");
                     InputStream input = new BufferedInputStream(socket.getInputStream());
                     Request request = Request.requestFromReader(input);
-		    System.out.println(request.toString());
+		    System.out.println(request.requestLine.method);
                     System.out.println("Connection closed");
                 }catch(Exception e){
                     System.err.println(e.getMessage());
