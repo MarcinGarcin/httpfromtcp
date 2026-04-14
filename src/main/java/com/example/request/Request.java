@@ -1,24 +1,64 @@
 package com.example.request;
 
+import java.util.Arrays;
 import java.util.Map;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import com.example.request.State;
+
 public class Request{
 
 	public RequestLine requestLine;
 	public Map<String, String> headers;
 	public byte[] body;	
+	public State state = State.INITIALIZED;
 
 	public Request(RequestLine requestLine){
 		this.requestLine = requestLine;
-
+		this.state = State.DONE;
 	}
+	public Request(){}
+	
 	public static Request requestFromReader(InputStream reader) throws Exception{
- 		byte[] bytes = reader.readAllBytes();
-       		String request = new String(bytes, StandardCharsets.UTF_8);	
-		String[] lines = request.split("\r\n");
-		RequestLine parsedLine = parseRequestLine(lines[0]);
-		return new Request(parsedLine);
+		Request request = new Request();
+		ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+		int bytesRead = 0;
+ 		byte[] chunk = new byte[8];
+       	while(request.state != State.DONE && (bytesRead = reader.read(chunk)) != -1){
+			buffer.write(chunk, 0, bytesRead);
+			byte[] currData = buffer.toByteArray();
+			
+			int consumed = request.parse(currData);
+			if(consumed > 0){
+				byte[] unparsedData = Arrays.copyOfRange(currData, consumed, currData.length);
+				buffer.reset();
+				buffer.write(unparsedData);
+			}
+		}
+		return request;
+	}
+
+	private int parse(byte[] data)throws Exception{
+		if(this.state == State.DONE){
+			return 0;
+		}
+		int endOfLine = -1;
+
+		for(int i = 0; i < data.length -1; i++){
+			if(data[i]=='\r'&& data[i+1]=='\n'){
+				endOfLine = i;
+				break;
+			}
+		}
+		if(endOfLine==-1){
+			return 0;
+		}
+		String line = new String(data, 0, endOfLine, StandardCharsets.UTF_8);
+		state = State.DONE;
+		this.requestLine = parseRequestLine(line);
+		return endOfLine + 2;
+
 	}
 	
 	private static RequestLine parseRequestLine(String requestLine)throws Exception{
