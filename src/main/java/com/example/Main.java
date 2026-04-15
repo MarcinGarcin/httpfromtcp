@@ -4,10 +4,10 @@ import java.io.BufferedInputStream;
 import java.io.InputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
+
 import com.example.request.Request;
 
 public class Main {
-    private static final String EOF = new String("EOF");
 
     public static void main(String[] args) {
         try (ServerSocket server = new ServerSocket(42069)) {
@@ -16,7 +16,7 @@ public class Main {
                     System.out.println("New connection");
                     InputStream input = new BufferedInputStream(socket.getInputStream());
                     Request request = Request.requestFromReader(input);
-		    System.out.println(request.requestLine.method);
+
                     System.out.println("Connection closed");
                 }catch(Exception e){
                     System.err.println(e.getMessage());

@@ -1,11 +1,11 @@
 package com.example.request;
 
-import java.util.Arrays;
-import java.util.Map;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import com.example.request.State;
+import java.util.Arrays;
+import java.util.Map;
+
 
 public class Request{
 
@@ -78,6 +78,7 @@ public class Request{
 		if(!protocol.equals("1.1")){
 			throw new Exception("Invalid request line");
 		}
+		System.out.printf("Request line \n - Method: %s \n - Target: %s \n - Version: %s", method, endpoint, protocol);
 		return new RequestLine(method, endpoint, protocol);
 	}
 
