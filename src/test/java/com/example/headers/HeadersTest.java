@@ -1,13 +1,15 @@
 package com.example.headers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import org.junit.jupiter.api.Test;
 
+import com.example.ChunkInputStream;
 import com.example.headers.Headers.ParseResult;
+import com.example.request.Request;
 
 class HeadersTest {
 
@@ -132,5 +134,32 @@ class HeadersTest {
         
         assertEquals(0, result.bytesConsumed());
         assertFalse(result.done());
+    }
+    @Test
+    void testStandardHeaders() throws Exception {
+        ChunkInputStream reader = new ChunkInputStream(
+            "GET / HTTP/1.1\r\nHost: localhost:42069\r\nUser-Agent: curl/7.81.0\r\nAccept: */*\r\n\r\n",
+            3
+        );
+        
+        Request r = Request.requestFromReader(reader);
+        
+        assertNotNull(r);
+        assertNotNull(r.headers);
+        assertEquals("localhost:42069", r.headers.get("host"));
+        assertEquals("curl/7.81.0", r.headers.get("user-agent"));
+        assertEquals("*/*", r.headers.get("accept"));
+    }
+
+    @Test
+    void testMalformedHeader() {
+        ChunkInputStream reader = new ChunkInputStream(
+            "GET / HTTP/1.1\r\nHost localhost:42069\r\n\r\n",
+            3
+        );
+        
+        assertThrows(Exception.class, () -> {
+            Request.requestFromReader(reader);
+        });
     }
 }
