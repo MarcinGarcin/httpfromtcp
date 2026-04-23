@@ -1,11 +1,10 @@
-package com.example;
+package com.example.request;
 
-import com.example.request.Request;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import org.junit.jupiter.api.Test;
-import com.example.request.State;
-import static org.junit.jupiter.api.Assertions.*;
 
+import com.example.ChunkInputStream;
 class RequestTest {
 
     @Test
