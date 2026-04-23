@@ -76,7 +76,14 @@ public class Headers {
         String key = new String(data, 0, colonIndex, StandardCharsets.UTF_8);
         String value = new String(data, colonIndex + 1, CRLFIndex - (colonIndex + 1), StandardCharsets.UTF_8).trim();
 
-        this.put(key.toLowerCase(), value);
+        String lowerKey = key.toLowerCase();
+        String tmp = this.get(lowerKey);
+
+        if (tmp != null && !tmp.isEmpty()) {
+            this.put(lowerKey, tmp + ", " + value);
+        } else { 
+            this.put(lowerKey, value);
+        }
 
         return new ParseResult(CRLFIndex, true);
     }
