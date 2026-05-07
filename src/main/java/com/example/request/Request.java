@@ -91,11 +91,40 @@ public class Request{
             }
             
             if (result.bytesConsumed() == 2 && data[0] == '\r' && data[1] == '\n') {
-                this.state = State.DONE;
+                this.state = State.PARSING_HEADERS;
                 return 2;
             }
             
             return result.bytesConsumed() + 2;
+
+        }else if(this.state == State.PARSING_BODY){
+            String contentLengthStr = headers.get("content-length");
+            
+            if (contentLengthStr == null || contentLengthStr.isEmpty()) {
+                this.state = State.DONE;
+                return 0;
+            }
+
+            if(this.body == null){
+                this.body = data;
+            } else {
+                byte[] newBody = new byte[this.body.length + data.length];
+                System.arraycopy(this.body, 0, newBody, 0, this.body.length);
+                System.arraycopy(data, 0, newBody, this.body.length, data.length);
+                this.body = newBody;
+            }
+            
+            int contentLength = Integer.parseInt(contentLengthStr);
+
+            if(this.body.length > contentLength){
+                throw new Exception("Body length exceeds Content-Length");
+            }
+
+            if (this.body.length == contentLength) {
+                this.state = State.DONE;
+            }
+
+            return data.length;
         }
         
         return 0;
