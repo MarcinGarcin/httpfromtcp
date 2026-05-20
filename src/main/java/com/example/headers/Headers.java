@@ -2,6 +2,8 @@ package com.example.headers;
 
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.stream.Collectors;
+
 
 public class Headers {
 
@@ -18,6 +20,20 @@ public class Headers {
 
     public String get(String key){
         return headersMap.get(key);
+    }
+
+    public String getFormattedHeaders(){
+        try{
+            String formatedHeaders = headersMap.entrySet().stream()
+            .map(e -> "- " + e.getKey() + ": " + e.getValue())
+            .collect(Collectors.joining("\n"));
+            return formatedHeaders;
+        } 
+        catch (Exception e) {
+            e.printStackTrace(); // instead of just e.getMessage()
+        }
+        return null;
+        
     }
 
     public ParseResult parse(byte[] data) throws IllegalArgumentException {

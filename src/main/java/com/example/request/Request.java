@@ -91,7 +91,7 @@ public class Request{
             }
             
             if (result.bytesConsumed() == 2 && data[0] == '\r' && data[1] == '\n') {
-                this.state = State.PARSING_HEADERS;
+                this.state = State.PARSING_BODY;
                 return 2;
             }
             
