@@ -1,45 +1,28 @@
-package com.example; 
+package com.example;
 
-import java.io.BufferedInputStream;
-import java.io.InputStream;
-import java.net.ServerSocket;
-import java.net.Socket;
-import java.nio.charset.StandardCharsets;
-
-import com.example.request.Request;
+import java.util.concurrent.CountDownLatch;
+import com.example.server.Server;
 
 public class Main {
+    private static final int PORT = 42069;
 
     public static void main(String[] args) {
-        try (ServerSocket server = new ServerSocket(42069)) {
-            while(true){
-                try(Socket socket = server.accept()){
-                    System.out.println("New connection");
-                    InputStream input = new BufferedInputStream(socket.getInputStream());
-                    Request request = Request.requestFromReader(input);
-                    System.out.print("""
-                                    Request line:
-                                    - Method: %s
-                                    - Target: %s
-                                    - Version: %s
-                                    Headers:
-                                    %s
-                                    Body:
-                                    %s
-                                    """.formatted(
-                                        request.requestLine.method,
-                                        request.requestLine.requestTarget,
-                                        request.requestLine.httpVersion,
-                                        request.headers.getFormattedHeaders(),
-                                        new String(request.body, StandardCharsets.UTF_8)
-                                    ));
+        try {
+            Server server = Server.serve(PORT);
+            System.out.println("Server started on port " + PORT);
 
-                    System.out.println("Connection closed");
-                }catch(Exception e){
+            CountDownLatch shutdownLatch = new CountDownLatch(1);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                try {
+                    server.close();
+                    System.out.println("Server gracefully stopped");
+                } catch (Exception e) {
                     System.err.println(e.getMessage());
                 }
-            }
+                shutdownLatch.countDown();
+            }));
 
+            shutdownLatch.await();
         } catch (Exception e) {
             System.err.println(e.getMessage());
         }
